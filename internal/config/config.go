@@ -32,7 +32,7 @@ func Load(path string) (*ProjectConfig, error) {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
 	if cfg.HubURL == "" {
-		cfg.HubURL = "http://127.0.0.1:8080"
+		cfg.HubURL = "http://127.0.0.1:38113"
 	}
 	if cfg.Language == "" {
 		cfg.Language = "go"

@@ -65,14 +65,14 @@ Usage:
   ami scan   [--dir .] [--diff]                                    Scan AST (Go native or ami-plugin-<lang>)
   ami diff   [--dir .] [--diff] [--release v2.3.0] [--task REQ-1]  Preview changes against Amdoso server
   ami push   [--dir .] [--diff] [--release v2.3.0] [--task REQ-1]  Push code-fact APIs to Amdoso server
-  ami status [--hub http://127.0.0.1:8080]                         Show service health matrix in terminal
-  ami mcp    [--hub http://127.0.0.1:8080]                         Print MCP server config for AI IDEs`)
+  ami status [--hub http://127.0.0.1:38113]                         Show service health matrix in terminal
+  ami mcp    [--hub http://127.0.0.1:38113]                         Print MCP server config for AI IDEs`)
 }
 
 func cmdInit(args []string) {
 	fs := flag.NewFlagSet("init", flag.ExitOnError)
 	dir := fs.String("dir", ".", "target service directory")
-	hub := fs.String("hub", "http://127.0.0.1:8080", "Amdoso server URL")
+	hub := fs.String("hub", "http://127.0.0.1:38113", "Amdoso server URL")
 	proj := fs.String("project", "future", "project code")
 	srv := fs.String("service", "", "service key (defaults to directory name)")
 	_ = fs.Parse(args)
@@ -91,7 +91,7 @@ serviceName: "%s"
 language: "%s"
 framework: "%s"
 envKey: "dev"
-baseUrl: "http://127.0.0.1:8080"
+baseUrl: "http://127.0.0.1:38113"
 gitBaseBranch: "origin/main"
 `, *hub, *proj, serviceKey, serviceKey, lang, fw)
 
@@ -344,7 +344,7 @@ func cmdIngest(args []string, preview bool) {
 
 func cmdStatus(args []string) {
 	fs := flag.NewFlagSet("status", flag.ExitOnError)
-	hub := fs.String("hub", "http://127.0.0.1:8080", "Amdoso server URL")
+	hub := fs.String("hub", "http://127.0.0.1:38113", "Amdoso server URL")
 	_ = fs.Parse(args)
 
 	resp, err := http.Get(strings.TrimRight(*hub, "/") + "/api/v2/ops/health-matrix")
@@ -376,7 +376,7 @@ func cmdStatus(args []string) {
 
 func cmdMCP(args []string) {
 	fs := flag.NewFlagSet("mcp", flag.ExitOnError)
-	hub := fs.String("hub", "http://127.0.0.1:8080", "Amdoso server URL")
+	hub := fs.String("hub", "http://127.0.0.1:38113", "Amdoso server URL")
 	_ = fs.Parse(args)
 
 	cfg := map[string]any{
