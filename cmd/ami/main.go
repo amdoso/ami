@@ -120,11 +120,12 @@ func detectLanguage(dir string) (string, string) {
 
 func cmdHook(args []string) {
 	if len(args) < 1 {
-		fatalf("usage: ami hook install|uninstall [--dir .]")
+		fatalf("usage: ami hook install|uninstall [--dir .] [--preview]")
 	}
 	action := args[0]
 	fs := flag.NewFlagSet("hook", flag.ExitOnError)
 	dir := fs.String("dir", ".", "git repository directory")
+	previewOnly := fs.Bool("preview", false, "only preview diff instead of pushing contracts")
 	_ = fs.Parse(args[1:])
 
 	absDir, _ := filepath.Abs(*dir)
@@ -136,22 +137,29 @@ func cmdHook(args []string) {
 
 	switch action {
 	case "install":
-		script := `#!/bin/sh
-# Amdoso pre-push incremental AST preview hook
+		cmdLine := `ami push --release "$BRANCH" || true`
+		modeDesc := "auto-push by current Git branch"
+		if *previewOnly {
+			cmdLine = `ami diff --diff --release "$BRANCH" || true`
+			modeDesc = "preview-only diff"
+		}
+		script := fmt.Sprintf(`#!/bin/sh
+# Amdoso pre-push AST sync hook (%s)
 if [ "$AMDOSO_SKIP" = "1" ]; then
-  echo "[ami] AMDOSO_SKIP=1 set, skipping AST preview."
+  echo "[ami] AMDOSO_SKIP=1 set, skipping AST sync."
   exit 0
 fi
 if command -v ami >/dev/null 2>&1; then
-  echo "[ami] Running incremental AST diff preview..."
-  ami diff --diff || true
+  BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo dev)"
+  echo "[ami] Syncing AST code facts for branch '$BRANCH'..."
+  %s
 fi
 exit 0
-`
+`, modeDesc, cmdLine)
 		if err := os.WriteFile(hookPath, []byte(script), 0755); err != nil {
 			fatalf("write hook failed: %v", err)
 		}
-		fmt.Printf("[ami] installed Git pre-push hook at %s (bypass with AMDOSO_SKIP=1 git push)\n", hookPath)
+		fmt.Printf("[ami] installed Git pre-push hook (%s) at %s (bypass with AMDOSO_SKIP=1 git push)\n", modeDesc, hookPath)
 	case "uninstall":
 		if err := os.Remove(hookPath); err != nil && !os.IsNotExist(err) {
 			fatalf("remove hook failed: %v", err)
